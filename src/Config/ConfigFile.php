@@ -20,6 +20,8 @@
 
 namespace OxidEsales\Facts\Config;
 
+use OxidEsales\Facts\Facts;
+
 /**
  * Wraps and provides getters for the shop configuration, read from .env through shop-ce's Core/config.inc.php.
  */
@@ -125,7 +127,8 @@ class ConfigFile
         }
 
         $this->setVar(static::PARAMETER_VENDOR_PATH, $rootPath.'vendor');
-        $this->setVar(static::PARAMETER_SOURCE_PATH, $rootPath.'source');
+        // public layout: no source/ copy, the code stays in vendor/o3-shop/shop-ce/source
+        $this->setVar(static::PARAMETER_SOURCE_PATH, (new Facts($rootPath, $this))->getSourcePath());
         $this->loadVars($pathToConfigIncFile);
     }
 

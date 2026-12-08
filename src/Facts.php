@@ -93,11 +93,68 @@ class Facts
     }
 
     /**
-     * @return string Path to source directory.
+     * Public layout: the shop stays in vendor/o3-shop/shop-ce and <root>/public is the docroot;
+     * config/, var/, modules/ and themes/ sit in the project root.
+     * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
+     *
+     * @return bool
+     */
+    public function isPublicLayout()
+    {
+        return $this->isProjectEshopInstallation()
+            && is_file(Path::join($this->getShopRootPath(), 'public', 'index.php'));
+    }
+
+    /**
+     * @return string Path to the shop code (the directory holding bootstrap.php).
      */
     public function getSourcePath()
     {
+        if ($this->isPublicLayout()) {
+            return $this->getCommunityEditionSourcePath();
+        }
+
         return Path::join($this->getShopRootPath(), 'source');
+    }
+
+    /**
+     * @return string Path to the web server document root.
+     */
+    public function getPublicPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'public')
+            : $this->getSourcePath();
+    }
+
+    /**
+     * @return string Path to the modules directory.
+     */
+    public function getModulesPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'modules')
+            : Path::join($this->getSourcePath(), 'modules');
+    }
+
+    /**
+     * @return string Path to the directory holding one directory per theme (admin included).
+     */
+    public function getThemesPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'themes')
+            : Path::join($this->getSourcePath(), 'Application', 'views');
+    }
+
+    /**
+     * @return string Default log directory.
+     */
+    public function getLogsPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'var', 'log')
+            : Path::join($this->getSourcePath(), 'log');
     }
 
     /**
@@ -135,7 +192,7 @@ class Facts
      */
     public function getOutPath()
     {
-        return Path::join($this->getSourcePath(), 'out');
+        return Path::join($this->getPublicPath(), 'out');
     }
 
     /**
