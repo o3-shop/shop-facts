@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/ ).
 
 ## [unreleased]
 
+### Added
+- Public layout: `Facts::isPublicLayout()` detects a project that keeps the shop in `vendor/o3-shop/shop-ce` and
+  serves `public/`. `getSourcePath()`, `getOutPath()` and the new `getPublicPath()`, `getModulesPath()`,
+  `getThemesPath()` and `getLogsPath()` follow the layout; `ConfigFile`'s source path points at the shop code in
+  `vendor/` there. The legacy `source/` layout is unchanged.
+
 ## [v1.0.2] - 2023-03-31
 
 ### Fixed
