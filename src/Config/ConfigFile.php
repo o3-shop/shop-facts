@@ -21,7 +21,7 @@
 namespace OxidEsales\Facts\Config;
 
 /**
- * Wraps and provides getters for configuration constants stored in configuration file (usually config.inc.php).
+ * Wraps and provides getters for the shop configuration, read from .env through shop-ce's Core/config.inc.php.
  */
 class ConfigFile
 {
@@ -89,7 +89,7 @@ class ConfigFile
      *
      * @param string $pathToConfigIncFile Configuration file name.
      *
-     * @throws \Exception if config.inc.php does not exist.
+     * @throws \Exception if the shop-ce core config file does not exist.
      */
     public function __construct($pathToConfigIncFile = '')
     {
@@ -106,17 +106,22 @@ class ConfigFile
             $fullPathToAutoload = __DIR__ . $pathToAutoloadFromThisScript;
             if (is_file($fullPathToAutoload . $autoloaderName)) {
                 $rootPath = $fullPathToAutoload;
-                $pathToConfigIncFile = $rootPath.'source/config.inc.php';
+                // From 2.0 the configuration comes from .env through shop-ce's core config file
+                // (o3-shop/o3-shop#304): in vendor for an installed shop, in source/ when shop-ce is the root.
+                $pathToConfigIncFile = $rootPath.'vendor/o3-shop/shop-ce/source/Core/config.inc.php';
+                if (!is_file($pathToConfigIncFile)) {
+                    $pathToConfigIncFile = $rootPath.'source/Core/config.inc.php';
+                }
                 break;
             }
             $pathToAutoloadFromThisScript = '/..' . $pathToAutoloadFromThisScript;
             $count++;
         }
         if (empty($pathToConfigIncFile)) {
-            throw new \Exception('One of the files vendor/autoload.php or source/config.inc.php was not found!', static::ERROR_CODE_CONFIGFILE_PATH_EMPTY);
+            throw new \Exception('vendor/autoload.php was not found!', static::ERROR_CODE_CONFIGFILE_PATH_EMPTY);
         }
         if (!file_exists($pathToConfigIncFile)) {
-            throw new \Exception('File source/config.inc.php was not found!', static::ERROR_CODE_CONFIGFILE_NOT_FOUND);
+            throw new \Exception('The shop configuration file Core/config.inc.php of o3-shop/shop-ce was not found!', static::ERROR_CODE_CONFIGFILE_NOT_FOUND);
         }
 
         $this->setVar(static::PARAMETER_VENDOR_PATH, $rootPath.'vendor');
