@@ -101,8 +101,17 @@ class Facts
      */
     public function isPublicLayout()
     {
-        return $this->isProjectEshopInstallation()
-            && is_file(Path::join($this->getShopRootPath(), 'public', 'index.php'));
+        if (!$this->isProjectEshopInstallation()) {
+            return false;
+        }
+        // public/ is generated: before it is published (fresh clone, converted shop) the opt-in decides
+        if (is_file(Path::join($this->getShopRootPath(), 'public', 'index.php'))) {
+            return true;
+        }
+        $composerFile = Path::join($this->getShopRootPath(), 'composer.json');
+        $composer = is_file($composerFile) ? json_decode((string) file_get_contents($composerFile), true) : null;
+
+        return ($composer['extra']['oxideshop']['layout'] ?? null) === 'public';
     }
 
     /**

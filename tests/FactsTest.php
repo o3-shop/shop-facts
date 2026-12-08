@@ -87,6 +87,19 @@ class FactsTest extends TestCase
         $this->assertSame($root . '/var/log', $facts->getLogsPath());
     }
 
+    public function testOptInWithoutPublishedPublicDirIsPublicLayout()
+    {
+        vfsStream::setup('root', null, [
+            'project' => [
+                'composer.json' => '{"extra": {"oxideshop": {"layout": "public"}}}',
+                'vendor' => ['o3-shop' => ['shop-ce' => ['source' => []], 'shop-facts' => ['src' => []]]],
+            ],
+        ]);
+        $facts = new Facts(vfsStream::url('root/project/vendor/o3-shop/shop-facts/src'), $this->createMock(ConfigFile::class));
+
+        $this->assertTrue($facts->isPublicLayout());
+    }
+
     public function testPublicDirWithoutShopInVendorIsNotPublicLayout()
     {
         vfsStream::setup('root', null, [
