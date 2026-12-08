@@ -94,7 +94,7 @@ class Facts
 
     /**
      * Public layout: the shop stays in vendor/o3-shop/shop-ce and <root>/public is the docroot;
-     * config/, var/, modules/ and themes/ sit in the project root.
+     * config/ and var/ (with the module and theme links in var/modules, var/themes) sit in the project root.
      * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
      *
      * @return bool
@@ -142,7 +142,7 @@ class Facts
     public function getModulesPath()
     {
         return $this->isPublicLayout()
-            ? Path::join($this->getShopRootPath(), 'modules')
+            ? Path::join($this->getShopRootPath(), 'var', 'modules')
             : Path::join($this->getSourcePath(), 'modules');
     }
 
@@ -152,7 +152,7 @@ class Facts
     public function getThemesPath()
     {
         return $this->isPublicLayout()
-            ? Path::join($this->getShopRootPath(), 'themes')
+            ? Path::join($this->getShopRootPath(), 'var', 'themes')
             : Path::join($this->getSourcePath(), 'Application', 'views');
     }
 

@@ -82,8 +82,8 @@ class FactsTest extends TestCase
         $this->assertSame($root . '/vendor/o3-shop/shop-ce/source', $facts->getCommunityEditionSourcePath());
         $this->assertSame($root . '/public', $facts->getPublicPath());
         $this->assertSame($root . '/public/out', $facts->getOutPath());
-        $this->assertSame($root . '/modules', $facts->getModulesPath());
-        $this->assertSame($root . '/themes', $facts->getThemesPath());
+        $this->assertSame($root . '/var/modules', $facts->getModulesPath());
+        $this->assertSame($root . '/var/themes', $facts->getThemesPath());
         $this->assertSame($root . '/var/log', $facts->getLogsPath());
     }
 
