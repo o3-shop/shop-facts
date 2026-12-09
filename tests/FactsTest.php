@@ -58,6 +58,80 @@ class FactsTest extends TestCase
         $this->assertEquals($this->getShopSourcePath(), $facts->getCommunityEditionSourcePath());
     }
 
+    public function testLegacyLayoutPaths()
+    {
+        $facts = $this->buildFacts(true);
+        $root = vfsStream::url('root/o3shop_ce');
+
+        $this->assertFalse($facts->isPublicLayout());
+        $this->assertSame($root . '/source', $facts->getSourcePath());
+        $this->assertSame($root . '/source', $facts->getPublicPath());
+        $this->assertSame($root . '/source/out', $facts->getOutPath());
+        $this->assertSame($root . '/source/modules', $facts->getModulesPath());
+        $this->assertSame($root . '/source/Application/views', $facts->getThemesPath());
+        $this->assertSame($root . '/source/log', $facts->getLogsPath());
+    }
+
+    public function testPublicLayoutPaths()
+    {
+        $facts = $this->buildPublicLayoutFacts();
+        $root = vfsStream::url('root/project');
+
+        $this->assertTrue($facts->isPublicLayout());
+        $this->assertSame($root . '/vendor/o3-shop/shop-ce/source', $facts->getSourcePath());
+        $this->assertSame($root . '/vendor/o3-shop/shop-ce/source', $facts->getCommunityEditionSourcePath());
+        $this->assertSame($root . '/public', $facts->getPublicPath());
+        $this->assertSame($root . '/public/out', $facts->getOutPath());
+        $this->assertSame($root . '/var/modules', $facts->getModulesPath());
+        $this->assertSame($root . '/var/themes', $facts->getThemesPath());
+        $this->assertSame($root . '/var/log', $facts->getLogsPath());
+    }
+
+    public function testOptInWithoutPublishedPublicDirIsPublicLayout()
+    {
+        vfsStream::setup('root', null, [
+            'project' => [
+                'composer.json' => '{"extra": {"oxideshop": {"layout": "public"}}}',
+                'vendor' => ['o3-shop' => ['shop-ce' => ['source' => []], 'shop-facts' => ['src' => []]]],
+            ],
+        ]);
+        $facts = new Facts(vfsStream::url('root/project/vendor/o3-shop/shop-facts/src'), $this->createMock(ConfigFile::class));
+
+        $this->assertTrue($facts->isPublicLayout());
+    }
+
+    public function testPublicDirWithoutShopInVendorIsNotPublicLayout()
+    {
+        vfsStream::setup('root', null, [
+            'project' => [
+                'public' => ['index.php' => ''],
+                'source' => [],
+                'vendor' => ['o3-shop' => ['shop-facts' => ['src' => []]]],
+            ],
+        ]);
+        $facts = new Facts(vfsStream::url('root/project/vendor/o3-shop/shop-facts/src'), $this->createMock(ConfigFile::class));
+
+        $this->assertFalse($facts->isPublicLayout());
+    }
+
+    private function buildPublicLayoutFacts()
+    {
+        vfsStream::setup('root', null, [
+            'project' => [
+                'public' => ['index.php' => ''],
+                'config' => [],
+                'vendor' => [
+                    'o3-shop' => [
+                        'shop-ce' => ['source' => ['bootstrap.php' => '']],
+                        'shop-facts' => ['src' => []],
+                    ],
+                ],
+            ],
+        ]);
+
+        return new Facts(vfsStream::url('root/project/vendor/o3-shop/shop-facts/src'), $this->createMock(ConfigFile::class));
+    }
+
     private function buildFacts($isProjectInstallation = false)
     {
 

@@ -93,11 +93,77 @@ class Facts
     }
 
     /**
-     * @return string Path to source directory.
+     * Public layout: the shop stays in vendor/o3-shop/shop-ce and <root>/public is the docroot;
+     * config/ and var/ (with the module and theme links in var/modules, var/themes) sit in the project root.
+     * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
+     *
+     * @return bool
+     */
+    public function isPublicLayout()
+    {
+        if (!$this->isProjectEshopInstallation()) {
+            return false;
+        }
+        // public/ is generated: before it is published (fresh clone, converted shop) the opt-in decides
+        if (is_file(Path::join($this->getShopRootPath(), 'public', 'index.php'))) {
+            return true;
+        }
+        $composerFile = Path::join($this->getShopRootPath(), 'composer.json');
+        $composer = is_file($composerFile) ? json_decode((string) file_get_contents($composerFile), true) : null;
+
+        return ($composer['extra']['oxideshop']['layout'] ?? null) === 'public';
+    }
+
+    /**
+     * @return string Path to the shop code (the directory holding bootstrap.php).
      */
     public function getSourcePath()
     {
+        if ($this->isPublicLayout()) {
+            return $this->getCommunityEditionSourcePath();
+        }
+
         return Path::join($this->getShopRootPath(), 'source');
+    }
+
+    /**
+     * @return string Path to the web server document root.
+     */
+    public function getPublicPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'public')
+            : $this->getSourcePath();
+    }
+
+    /**
+     * @return string Path to the modules directory.
+     */
+    public function getModulesPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'var', 'modules')
+            : Path::join($this->getSourcePath(), 'modules');
+    }
+
+    /**
+     * @return string Path to the directory holding one directory per theme (admin included).
+     */
+    public function getThemesPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'var', 'themes')
+            : Path::join($this->getSourcePath(), 'Application', 'views');
+    }
+
+    /**
+     * @return string Default log directory.
+     */
+    public function getLogsPath()
+    {
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'var', 'log')
+            : Path::join($this->getSourcePath(), 'log');
     }
 
     /**
@@ -135,7 +201,7 @@ class Facts
      */
     public function getOutPath()
     {
-        return Path::join($this->getSourcePath(), 'out');
+        return Path::join($this->getPublicPath(), 'out');
     }
 
     /**
